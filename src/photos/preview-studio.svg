@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" font-family="Segoe UI, Arial, sans-serif" fill="#202c24">
+  <rect width="960" height="620" fill="#fffeff"/>
+  <rect width="215" height="620" fill="#173b32"/>
+  <path d="M26 34h21v7H26zm0 10h14v7H26zm0 10h9v7h-9z" fill="#d7ff91"/>
+  <text x="57" y="54" font-size="20" font-weight="700" fill="white">Studio Tracker</text>
+  <rect x="16" y="117" width="183" height="47" rx="9" fill="#31564b"/>
+  <g font-size="16" fill="#d4e1dc">
+    <text x="36" y="147" fill="white">All studios</text>
+    <text x="36" y="202">Saved leads</text>
+    <text x="36" y="257">Articles</text>
+    <text x="36" y="576">Settings</text>
+  </g>
+  <text x="254" y="78" font-size="35" font-weight="650">Studio directory</text>
+  <rect x="764" y="39" width="154" height="48" rx="24" fill="#d6fa91"/>
+  <text x="841" y="69" font-size="16" text-anchor="middle" font-weight="600">+ Add source</text>
+  <rect x="254" y="129" width="666" height="48" rx="8" fill="#f6f7f6"/>
+  <circle cx="278" cy="152" r="7" fill="none" stroke="#7c8580" stroke-width="2"/>
+  <path d="m283 157 6 6" stroke="#7c8580" stroke-width="2"/>
+  <text x="307" y="159" font-size="16" fill="#727b76">Search studios or articles</text>
+  <text x="255" y="231" font-size="14" fill="#66716b" font-weight="600">STUDIO<tspan x="544">SOURCE</tspan><tspan x="790">STATUS</tspan></text>
+  <path d="M254 250h666m-666 80h666m-666 80h666m-666 80h666m-666 80h666" stroke="#e0e5e1"/>
+  <g font-size="18" font-weight="600">
+    <circle cx="275" cy="290" r="17" fill="#ff9467"/><text x="314" y="296">Canvas Studio</text>
+    <rect x="259" y="354" width="32" height="32" rx="6" fill="#abc9fa"/><text x="314" y="376">Block Design</text>
+    <path d="m275 431 19 34h-38z" fill="#176853"/><text x="314" y="456">Delta Works</text>
+    <circle cx="275" cy="530" r="17" fill="#d7c2f4"/><text x="314" y="536">Mosaic</text>
+  </g>
+  <g font-size="17" fill="#5d6860">
+    <text x="544" y="296">Design journal</text><text x="544" y="376">Company site</text>
+    <text x="544" y="456">Interview</text><text x="544" y="536">Design journal</text>
+  </g>
+  <g fill="#e2f6e8">
+    <rect x="790" y="273" width="96" height="34" rx="17"/><rect x="790" y="353" width="96" height="34" rx="17"/>
+    <rect x="790" y="433" width="96" height="34" rx="17" fill="#fff0c9"/><rect x="790" y="513" width="96" height="34" rx="17"/>
+  </g>
+  <g font-size="15" text-anchor="middle">
+    <text x="838" y="296">New</text><text x="838" y="376">New</text><text x="838" y="456">Saved</text><text x="838" y="536">New</text>
+  </g>
+</svg>
