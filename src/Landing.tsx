@@ -5,12 +5,11 @@ import coffee from './photos/stickers/coffee.webp';
 import dino from './photos/stickers/dino.webp';
 import arcade from './photos/stickers/arcade.webp';
 import headphones from './photos/stickers/headphones.webp';
-import clapper from './photos/stickers/clapper.webp';
 import reachOut from './photos/reach-out.png';
 import './landing.css';
 
-const stickers = [books, coffee, arcade, dino, headphones, clapper, reachOut];
-const tilts = [-12, 9, -7, 11, -8, 10, 6];
+const stickers = [books, coffee, arcade, dino, headphones, reachOut];
+const tilts = [-12, 9, -7, 11, -8, 6];
 
 function Signature() {
     return (
