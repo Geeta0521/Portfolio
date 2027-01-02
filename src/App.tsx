@@ -253,7 +253,10 @@ function WorkCard({ project }: { project: Project }) {
 
 function Projects() {
     const gallery = useRef<HTMLDivElement>(null);
+    const pin = useRef<HTMLDivElement>(null);
+    const sticky = useRef<HTMLDivElement>(null);
     const track = useRef<HTMLDivElement>(null);
+    const rail = useRef<HTMLDivElement>(null);
     const [activeProject, setActiveProject] = useState(0);
     useEffect(() => {
         if (!gallery.current) return;
@@ -335,35 +338,81 @@ function Projects() {
     }, []);
 
     useEffect(() => {
-        const rail = track.current;
-        if (!rail) return;
-        const syncActive = () => {
-            const cards = Array.from(rail.querySelectorAll<HTMLElement>('.project_item'));
-            if (!cards.length) return;
-            const railBox = rail.getBoundingClientRect();
-            let nearest = 0;
-            let nearestDistance = Infinity;
-            cards.forEach((card, index) => {
-                const distance = Math.abs(card.getBoundingClientRect().left - railBox.left);
-                if (distance < nearestDistance) {
-                    nearest = index;
-                    nearestDistance = distance;
-                }
-            });
-            setActiveProject(nearest);
+        const pinEl = pin.current;
+        const stickyEl = sticky.current;
+        const trackEl = track.current;
+        const railEl = rail.current;
+        if (!pinEl || !stickyEl || !trackEl || !railEl) return;
+
+        const mobile = window.matchMedia('(max-width: 767px)');
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let frame = 0;
+
+        const maxSlide = () => Math.max(0, railEl.scrollWidth - trackEl.clientWidth);
+
+        const syncActive = (slide: number, travel: number) => {
+            const cards = railEl.querySelectorAll('.project_item').length;
+            if (cards < 2 || travel <= 0) {
+                setActiveProject(0);
+                return;
+            }
+            setActiveProject(Math.round((slide / travel) * (cards - 1)));
         };
-        syncActive();
-        rail.addEventListener('scroll', syncActive, { passive: true });
-        window.addEventListener('resize', syncActive);
+
+        const layout = () => {
+            const pinned = mobile.matches && !reduced.matches;
+            pinEl.classList.toggle('is-pinned', pinned);
+            if (!pinned) {
+                pinEl.style.removeProperty('--pin-travel');
+                railEl.style.removeProperty('--slide');
+                return;
+            }
+            const travel = maxSlide();
+            pinEl.style.setProperty('--pin-travel', `${travel}px`);
+            const rect = pinEl.getBoundingClientRect();
+            const scrolled = Math.min(travel, Math.max(0, -rect.top));
+            railEl.style.setProperty('--slide', `${-scrolled}px`);
+            syncActive(scrolled, travel);
+        };
+
+        const onScroll = () => {
+            if (frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                layout();
+            });
+        };
+
+        layout();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', layout);
+        mobile.addEventListener('change', layout);
+        reduced.addEventListener('change', layout);
         return () => {
-            rail.removeEventListener('scroll', syncActive);
-            window.removeEventListener('resize', syncActive);
+            cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', layout);
+            mobile.removeEventListener('change', layout);
+            reduced.removeEventListener('change', layout);
         };
     }, []);
 
     const showProject = (index: number) => {
-        const card = track.current?.querySelectorAll<HTMLElement>('.project_item')[index];
-        card?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
+        const pinEl = pin.current;
+        const trackEl = track.current;
+        const railEl = rail.current;
+        const cards = railEl?.querySelectorAll<HTMLElement>('.project_item');
+        if (pinEl?.classList.contains('is-pinned') && trackEl && railEl && cards && cards.length > 1) {
+            const travel = Math.max(0, railEl.scrollWidth - trackEl.clientWidth);
+            const top = pinEl.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({
+                top: top + (index / (cards.length - 1)) * travel,
+                behavior: calm() ? 'auto' : 'smooth',
+            });
+            setActiveProject(index);
+            return;
+        }
+        cards?.[index]?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
         setActiveProject(index);
     };
 
@@ -371,23 +420,29 @@ function Projects() {
         <section id="projects" aria-label="Work">
             <div className="container works">
                 <div className="flow-grid" ref={gallery}>
-                    <h2 className="work-ticker" aria-label="Projects I worked on">
-                        {[0, 1].map(i => (
-                            <span key={i} aria-hidden="true">
-                                PROJECTS I WORKED ON&nbsp; • &nbsp;PROJECTS I WORKED ON&nbsp; • &nbsp;
-                            </span>
-                        ))}
-                    </h2>
-                    <p className="work-swipe">Swipe to browse</p>
-                    <div className="project-track" ref={track}>
-                        {projects.map(project => <WorkCard key={project.title} project={project} />)}
-                    </div>
-                    <div className="work-pager" aria-label="Project pages">
-                        {projects.map((project, index) => (
-                            <button key={project.title} type="button" aria-label={`Show ${project.title}`}
-                                aria-current={index === activeProject ? 'true' : undefined}
-                                onClick={() => showProject(index)} />
-                        ))}
+                    <div className="project-pin" ref={pin}>
+                        <div className="project-sticky" ref={sticky}>
+                            <h2 className="work-ticker" aria-label="Projects I worked on">
+                                {[0, 1].map(i => (
+                                    <span key={i} aria-hidden="true">
+                                        PROJECTS I WORKED ON&nbsp; • &nbsp;PROJECTS I WORKED ON&nbsp; • &nbsp;
+                                    </span>
+                                ))}
+                            </h2>
+                            <p className="work-swipe">Scroll to browse</p>
+                            <div className="project-track" ref={track}>
+                                <div className="project-rail" ref={rail}>
+                                    {projects.map(project => <WorkCard key={project.title} project={project} />)}
+                                </div>
+                            </div>
+                            <div className="work-pager" aria-label="Project pages">
+                                {projects.map((project, index) => (
+                                    <button key={project.title} type="button" aria-label={`Show ${project.title}`}
+                                        aria-current={index === activeProject ? 'true' : undefined}
+                                        onClick={() => showProject(index)} />
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -584,7 +584,10 @@ html.v2-page{overflow-x:hidden;overflow-y:auto}
   grid-template-columns:30% repeat(3,minmax(0,1fr));
   row-gap:3em;
 }
-#projects .project-track{display:contents}
+#projects .project-pin,
+#projects .project-sticky,
+#projects .project-track,
+#projects .project-rail{display:contents}
 #projects .work-swipe,#projects .work-pager{display:none}
 #projects .work-ticker{
   grid-area:1/1/2/-1;
@@ -794,7 +797,9 @@ html.v2-page{overflow-x:hidden;overflow-y:auto}
 @media (max-width:767px){
   .v2-stage.is-home > #projects{overflow:visible;padding-bottom:42px}
   #projects .container.works,
-  #projects .flow-grid{
+  #projects .flow-grid,
+  #projects .project-pin,
+  #projects .project-sticky{
     width:100%;
     max-width:100%;
     min-width:0;
@@ -817,12 +822,26 @@ html.v2-page{overflow-x:hidden;overflow-y:auto}
     letter-spacing:.16em;
     text-transform:uppercase;
   }
-  #projects .project-track{
+  #projects .project-pin{display:block}
+  #projects .project-pin.is-pinned{
+    height:calc(100dvh + var(--pin-travel, 0px));
+  }
+  #projects .project-sticky{display:block}
+  #projects .project-pin.is-pinned .project-sticky{
+    position:sticky;
+    top:0;
     display:flex;
-    gap:14px;
+    flex-direction:column;
+    justify-content:center;
+    min-height:100dvh;
+    padding-top:58px;
     box-sizing:border-box;
-    width:calc(100% + 2 * var(--page-inset));
-    max-width:none;
+  }
+  #projects .project-track{
+    display:block;
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
     min-width:0;
     overflow-x:auto;
     overflow-y:hidden;
@@ -834,7 +853,17 @@ html.v2-page{overflow-x:hidden;overflow-y:auto}
     padding:6px var(--page-inset) 16px;
     scrollbar-width:none;
   }
+  #projects .project-pin.is-pinned .project-track{
+    overflow:hidden;
+    scroll-snap-type:none;
+  }
   #projects .project-track::-webkit-scrollbar{display:none}
+  #projects .project-rail{
+    display:flex;
+    gap:14px;
+    width:max-content;
+    transform:translate3d(var(--slide, 0px),0,0);
+  }
   #projects .project_item,
   #projects .project_item:nth-of-type(even){
     flex:0 0 min(90vw,360px,68dvh);
@@ -867,6 +896,12 @@ html.v2-page{overflow-x:hidden;overflow-y:auto}
     background:#fff;
   }
   #projects .work-pager button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  #projects .project-pin,
+  #projects .project-sticky{display:block;height:auto}
+  #projects .project-track{overflow-x:auto}
+  #projects .project-rail{transform:none}
 }
 @media (prefers-reduced-motion:reduce){
   #projects .work-ticker{position:static;margin:0;font-size:6cqw}
