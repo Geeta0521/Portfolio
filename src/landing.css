@@ -93,7 +93,8 @@ html.v2-page body:has(.landing) { overflow-x: clip; }
 .landing-id {
   container-type: inline-size;
   position: relative;
-  width: clamp(340px, 25vw, 468px);
+  width: clamp(300px, 25vw, 468px);
+  max-width: min(468px, 86vw);
   padding: 12px;
   background: var(--paper);
   border: 1px solid var(--line);
@@ -216,12 +217,16 @@ html.v2-page body:has(.landing) { overflow-x: clip; }
 .landing-bio .nb-cta { margin-top: 24px; }
 html.v2-page:has(.landing-bio[open]) { overflow: hidden; }
 
+@media (max-width: 1100px) and (min-width: 761px) {
+  .landing-id { width: clamp(300px, 34vw, 400px); }
+  .landing-note { width: min(52vw, 620px); font-size: clamp(15px, 1.7vw, 19px); }
+}
 @media (max-width: 760px) {
   .landing-nav { padding: 14px var(--page-inset, 20px); gap: clamp(10px, 3vw, 22px); font-size: 13px; }
   .landing-brand span { display: none; }
   .landing-brand svg { width: 24px; }
-  .landing-board { padding: 104px 0 0; min-height: 0; grid-template-rows: 1fr auto; gap: 38px; }
-  .landing-id { width: min(74vw, 340px); padding: 9px; }
+  .landing-board { padding: 88px 0 0; min-height: 0; grid-template-rows: 1fr auto; gap: 28px; }
+  .landing-id { width: min(78vw, 340px); max-width: 340px; padding: 9px; }
   .landing-portrait { right: -16%; }
   .landing-note { position: relative; width: 90%; left: auto; bottom: auto; margin-bottom: 20px; font-size: 15px; }
   .landing-hint { right: auto; bottom: auto; top: 16px; font-size: 11px; }
@@ -234,4 +239,25 @@ html.v2-page:has(.landing-bio[open]) { overflow: hidden; }
 }
 @media (max-width: 360px) {
   .landing-nav { padding-inline: 9px; gap: 7px; }
+  .landing-id { width: min(82vw, 300px); }
+  .landing-note { font-size: 14px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .landing { min-height: 0; }
+  .landing-board {
+    min-height: 0;
+    padding: 28px 0 24px;
+    grid-template-rows: auto auto;
+    gap: 18px;
+  }
+  .landing-id { width: min(42vw, 280px); max-width: 280px; padding: 8px; }
+  .landing-note {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: min(88vw, 640px);
+    margin: 0 auto 8px;
+    font-size: 14px;
+  }
+  .landing-hint { top: 12px; bottom: auto; right: auto; left: var(--page-inset); }
 }

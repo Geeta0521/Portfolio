@@ -173,12 +173,13 @@ const workLooks: Record<string, { src: string; slot: string; size?: 'medium' | '
 function WorkCard({ project }: { project: Project }) {
     const { title, kind, href, github, broke, fixed } = project;
     const look = workLooks[title];
+    const directLink = Boolean(href) && !project.problem && !github;
     const [flipped, setFlipped] = useState(false);
     const detailsId = React.useId();
     const card = useRef<HTMLDivElement>(null);
     const toggle = useRef<HTMLButtonElement>(null);
     useEffect(() => {
-        if (!flipped) return;
+        if (!flipped || directLink) return;
         const closeOnOutsideClick = (event: MouseEvent) => {
             if (event.target instanceof Node && !card.current?.contains(event.target)) {
                 setFlipped(false);
@@ -186,7 +187,7 @@ function WorkCard({ project }: { project: Project }) {
         };
         document.addEventListener('click', closeOnOutsideClick, true);
         return () => document.removeEventListener('click', closeOnOutsideClick, true);
-    }, [flipped]);
+    }, [flipped, directLink]);
 
     const close = () => {
         setFlipped(false);
@@ -196,42 +197,54 @@ function WorkCard({ project }: { project: Project }) {
         <article className={`project_item ${look.slot}`} onKeyDown={event => {
             if (flipped && event.key === 'Escape') close();
         }}>
-            <div ref={card} className={`project_wrap ${look.size ?? ''}`} data-flipped={flipped}>
+            <div ref={card} className={`project_wrap ${look.size ?? ''}`} data-flipped={directLink ? undefined : flipped}>
                 <div className="project_info">
                     <h3 className="project_name">
-                        <button ref={toggle} type="button" aria-expanded={flipped} aria-controls={detailsId}
-                            aria-label={`${flipped ? 'Show preview' : 'Show details'} for ${title}`}
-                            onClick={() => setFlipped(open => !open)}>
-                            {title} <span aria-hidden="true">↻</span>
-                        </button>
+                        {directLink && href ? (
+                            <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${title} website`}>
+                                {title}
+                            </a>
+                        ) : (
+                            <button ref={toggle} type="button" aria-expanded={flipped} aria-controls={detailsId}
+                                aria-label={`${flipped ? 'Show preview' : 'Show details'} for ${title}`}
+                                onClick={() => setFlipped(open => !open)}>
+                                {title}
+                            </button>
+                        )}
                     </h3>
                     <div className="project_desc">{kind}</div>
                 </div>
                 <div className="project_stage">
-                    <div className="project_flip">
+                    {directLink ? (
                         <div className="project_cover">
                             <img className="project_image" src={look.src} alt="" loading="lazy" />
                         </div>
-                        <div className="project_back" id={detailsId} aria-hidden={!flipped}
-                            onClick={event => {
-                                if (!(event.target as Element).closest('a') && !window.getSelection()?.toString()) close();
-                            }}>
-                            <div className="project_story">
-                                {broke && <p><strong>What broke</strong>{broke}</p>}
-                                {fixed && <p><strong>How I fixed it</strong>{fixed}</p>}
-                                {!broke && !fixed && <>
-                                    {project.problem && <p><strong>The challenge</strong>{project.problem}</p>}
-                                    <p><strong>What I built</strong>{project.blurb}</p>
-                                </>}
+                    ) : (
+                        <div className="project_flip">
+                            <div className="project_cover">
+                                <img className="project_image" src={look.src} alt="" loading="lazy" />
                             </div>
-                            <div className="project_links">
-                                <a href={github || CONTACT_GITHUB} tabIndex={flipped ? 0 : -1} target="_blank" rel="noopener noreferrer">
-                                    {github ? 'GitHub repo' : 'GitHub profile'} ↗
-                                </a>
-                                {href && <a href={href} tabIndex={flipped ? 0 : -1} target="_blank" rel="noopener noreferrer">Live site ↗</a>}
+                            <div className="project_back" id={detailsId} aria-hidden={!flipped}
+                                onClick={event => {
+                                    if (!(event.target as Element).closest('a') && !window.getSelection()?.toString()) close();
+                                }}>
+                                <div className="project_story">
+                                    {broke && <p><strong>What broke</strong>{broke}</p>}
+                                    {fixed && <p><strong>How I fixed it</strong>{fixed}</p>}
+                                    {!broke && !fixed && <>
+                                        {project.problem && <p><strong>Problem</strong>{project.problem}</p>}
+                                        <p><strong>Built</strong>{project.blurb}</p>
+                                    </>}
+                                </div>
+                                <div className="project_links">
+                                    <a href={github || CONTACT_GITHUB} tabIndex={flipped ? 0 : -1} target="_blank" rel="noopener noreferrer">
+                                        {github ? 'GitHub repo' : 'GitHub profile'} ↗
+                                    </a>
+                                    {href && <a href={href} tabIndex={flipped ? 0 : -1} target="_blank" rel="noopener noreferrer">Live site ↗</a>}
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
                 </div>
             </div>
         </article>
@@ -240,6 +253,8 @@ function WorkCard({ project }: { project: Project }) {
 
 function Projects() {
     const gallery = useRef<HTMLDivElement>(null);
+    const track = useRef<HTMLDivElement>(null);
+    const [activeProject, setActiveProject] = useState(0);
     useEffect(() => {
         if (!gallery.current) return;
         const ticker = gallery.current.querySelector<HTMLElement>('.work-ticker');
@@ -319,6 +334,39 @@ function Projects() {
         };
     }, []);
 
+    useEffect(() => {
+        const rail = track.current;
+        if (!rail) return;
+        const syncActive = () => {
+            const cards = Array.from(rail.querySelectorAll<HTMLElement>('.project_item'));
+            if (!cards.length) return;
+            const railBox = rail.getBoundingClientRect();
+            let nearest = 0;
+            let nearestDistance = Infinity;
+            cards.forEach((card, index) => {
+                const distance = Math.abs(card.getBoundingClientRect().left - railBox.left);
+                if (distance < nearestDistance) {
+                    nearest = index;
+                    nearestDistance = distance;
+                }
+            });
+            setActiveProject(nearest);
+        };
+        syncActive();
+        rail.addEventListener('scroll', syncActive, { passive: true });
+        window.addEventListener('resize', syncActive);
+        return () => {
+            rail.removeEventListener('scroll', syncActive);
+            window.removeEventListener('resize', syncActive);
+        };
+    }, []);
+
+    const showProject = (index: number) => {
+        const card = track.current?.querySelectorAll<HTMLElement>('.project_item')[index];
+        card?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
+        setActiveProject(index);
+    };
+
     return (
         <section id="projects" aria-label="Work">
             <div className="container works">
@@ -330,7 +378,17 @@ function Projects() {
                             </span>
                         ))}
                     </h2>
-                    {projects.map(project => <WorkCard key={project.title} project={project} />)}
+                    <p className="work-swipe">Swipe to browse</p>
+                    <div className="project-track" ref={track}>
+                        {projects.map(project => <WorkCard key={project.title} project={project} />)}
+                    </div>
+                    <div className="work-pager" aria-label="Project pages">
+                        {projects.map((project, index) => (
+                            <button key={project.title} type="button" aria-label={`Show ${project.title}`}
+                                aria-current={index === activeProject ? 'true' : undefined}
+                                onClick={() => showProject(index)} />
+                        ))}
+                    </div>
                 </div>
             </div>
         </section>

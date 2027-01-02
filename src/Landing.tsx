@@ -112,7 +112,7 @@ export function Landing({ sectionHref, gameHref }: LandingProps) {
                     </div>
                 </div>
                 <p className="landing-note">
-                    I’m a computer science student specializing in <mark>AI &amp; ML</mark>, and a <mark>product manager in the making</mark>. I like taking a messy problem apart and turning it into something people can actually use.
+                    I’m a Computer Science Engineering student specialising in <mark>AI &amp; ML</mark>, with a keen interest in <mark>product management</mark>. I like taking a messy problem apart and turning it into something people can actually use.
                 </p>
                 <span className="landing-hint" aria-hidden="true" />
             </div>
